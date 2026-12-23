@@ -1,0 +1,10 @@
+{
+  "name": "Remix PIECELY",
+  "description": "A local piece-work marketplace connecting factories with nearby workers.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

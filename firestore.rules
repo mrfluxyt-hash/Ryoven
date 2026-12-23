@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isSuperAdmin() { 
+      return isSignedIn() && (
+        (request.auth.token.email != null && request.auth.token.email.lower() == 'mrfluxyt@gmail.com') ||
+        (request.auth.token.role == 'super_admin') ||
+        (exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())) && get(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())).data.role == 'super_admin')
+      ); 
+    }
+    function isAdmin() { 
+      return isSignedIn() && (
+        isSuperAdmin() ||
+        (request.auth.token.role == 'admin') ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'admin']) ||
+        (request.auth.token.email != null && exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())) && get(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())).data.role in ['super_admin', 'admin'])
+      ); 
+    }
+    
+    function isAdminOfWork(workData) {
+       return isSuperAdmin() || isAdmin();
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128; }
+
+    // Validation Helpers
+    function isValidUser(data) {
+      return data.displayName is string && data.displayName.size() <= 100;
+    }
+
+    function isValidWork(data) {
+      return data.keys().hasAll(['name', 'photos', 'description', 'videoLink', 'minPieces', 'totalPieces', 'remainingPieces', 'pricePerPiece', 'status']) &&
+             data.name is string && data.name.size() <= 200 &&
+             data.photos is list && data.photos.size() <= 10 &&
+             data.description is string &&
+             data.minPieces is number && data.minPieces > 0 &&
+             data.totalPieces is number && data.totalPieces > 0 &&
+             data.remainingPieces is number && data.remainingPieces >= 0 &&
+             data.pricePerPiece is number && data.pricePerPiece > 0 &&
+             data.status in ['available', 'full'];
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll(['userId', 'workId', 'requestedPieces', 'status', 'applicantName']) &&
+             data.userId is string &&
+             data.workId is string &&
+             data.requestedPieces is number && data.requestedPieces > 0 &&
+             data.status in ['pending', 'accepted', 'rejected'] &&
+             data.applicantName is string;
+    }
+
+    // Admins Collection
+    match /admins/{userId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+    
+    // Admin Emails Collection
+    match /admin_emails/{email} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // Admin Requests Collection
+    match /admin_requests/{requestId} {
+      allow read: if isSuperAdmin() || (isSignedIn() && resource.data.email == request.auth.token.email);
+      allow create: if true;
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    // Work Collection
+    match /work/{workId} {
+      allow read: if true;
+      allow create: if isAdmin();
+      allow delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() && 
+        incoming().diff(existing()).affectedKeys().hasOnly(['remainingPieces', 'status']) &&
+        incoming().remainingPieces >= 0 &&
+        incoming().remainingPieces <= existing().remainingPieces
+      );
+    }
+
+    // Applications Collection
+    match /applications/{applicationId} {
+      allow read: if (isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin()));
+      allow create: if isSignedIn();
+      allow update: if isAdmin();
+      allow delete: if isSuperAdmin();
+    }
+  }
+}
+

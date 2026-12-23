@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Public user profile information.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      }
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Marker document for admin users.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "email": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "timestamp" }
+      }
+    },
+    "AdminEmail": {
+      "title": "AdminEmail",
+      "description": "Approved administrator emails.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "email": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "timestamp" }
+      }
+    },
+    "AdminRequest": {
+      "title": "AdminRequest",
+      "description": "Administrative access request from user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 200 },
+        "reason": { "type": "string", "maxLength": 1000 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "timestamp" }
+      }
+    },
+    "Work": {
+      "title": "Work",
+      "description": "Available piece-work published by the company.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "photos": { "type": "array", "items": { "type": "string", "maxLength": 500 }, "maxLength": 10 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "videoLink": { "type": "string", "maxLength": 500 },
+        "minPieces": { "type": "number" },
+        "totalPieces": { "type": "number" },
+        "remainingPieces": { "type": "number" },
+        "pricePerPiece": { "type": "number" },
+        "status": { "type": "string", "enum": ["available", "full"] },
+        "createdAt": { "type": "timestamp" }
+      }
+    },
+    "Application": {
+      "title": "Application",
+      "description": "User application for a specific piece-work.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "workId": { "type": "string", "maxLength": 128 },
+        "requestedPieces": { "type": "number" },
+        "appliedAt": { "type": "timestamp" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "applicantName": { "type": "string", "maxLength": 100 },
+        "applicantPhoto": { "type": "string", "maxLength": 500 },
+        "workName": { "type": "string", "maxLength": 200 }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles. Writable by the user themselves."
+    },
+    "/admins/{userId}": {
+      "schema": "Admin",
+      "description": "Admin markers."
+    },
+    "/admin_emails/{email}": {
+      "schema": "AdminEmail",
+      "description": "Approved administrator emails."
+    },
+    "/admin_requests/{requestId}": {
+      "schema": "AdminRequest",
+      "description": "Admin access requests."
+    },
+    "/work/{workId}": {
+      "schema": "Work",
+      "description": "Published piece-work. Writable by admins, readable by anyone."
+    },
+    "/applications/{applicationId}": {
+      "schema": "Application",
+      "description": "Work applications. Creatable by users, readable by owner and admins."
+    }
+  }
+}

@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #FF6900;
+  --color-primary-hover: #E55E00;
+  --color-background-light: #F1F0EC;
+  --color-background-dark: #080808;
+  --font-display: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Light Theme Variables — Warm Off-White Neo-Brutalist Editorial */
+:root, [data-theme="light-orange"], html:not(.dark) {
+  --bg-main: #F1F0EC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #E7E5DF;
+  --border-color: rgba(8, 8, 8, 0.16);
+  --border-color-subtle: rgba(8, 8, 8, 0.08);
+  --text-main: #080808;
+  --text-muted: #5C5B57;
+  --color-primary: #FF6900;
+  --color-primary-hover: #E55E00;
+  --color-primary-glow: rgba(255, 105, 0, 0.16);
+  color-scheme: light;
+}
+
+/* Dark Theme Variables — Matte Black Industrial */
+.dark, [data-theme="dark-orange"], html.dark {
+  --bg-main: #080808;
+  --bg-surface: #121215;
+  --bg-surface-alt: #1A1A1E;
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-color-subtle: rgba(255, 255, 255, 0.06);
+  --text-main: #F1F0EC;
+  --text-muted: #9A9892;
+  --color-primary: #FF6900;
+  --color-primary-hover: #FF8229;
+  --color-primary-glow: rgba(255, 105, 0, 0.24);
+  color-scheme: dark;
+}
+
+/* Global root styling */
+html {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  background-color: var(--bg-main) !important;
+  color: var(--text-main) !important;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  letter-spacing: -0.01em;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Theme Utilities */
+.bg-theme-main {
+  background-color: var(--bg-main) !important;
+}
+
+.bg-theme-surface {
+  background-color: var(--bg-surface) !important;
+}
+
+.bg-theme-surface-alt {
+  background-color: var(--bg-surface-alt) !important;
+}
+
+.border-theme {
+  border-color: var(--border-color) !important;
+}
+
+.text-theme-main {
+  color: var(--text-main) !important;
+}
+
+.text-theme-muted {
+  color: var(--text-muted) !important;
+}
+
+.bg-primary {
+  background-color: var(--color-primary) !important;
+}
+
+.bg-primary-hover:hover {
+  background-color: var(--color-primary-hover) !important;
+}
+
+.text-primary {
+  color: var(--color-primary) !important;
+}
+
+.border-primary {
+  border-color: var(--color-primary) !important;
+}
+
+/* Subtle Swiss Grid Texture */
+.industrial-grid {
+  background-size: 36px 36px;
+  background-image: 
+    linear-gradient(to right, rgba(8, 8, 8, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 8, 8, 0.04) 1px, transparent 1px);
+}
+
+.dark .industrial-grid {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Glass & Neon Accents */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+}
+
+.dark .glass-panel {
+  background: rgba(16, 17, 20, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glow-orange {
+  box-shadow: 0 0 25px -3px var(--color-primary-glow);
+}
+
+.glow-orange-lg {
+  box-shadow: 0 0 50px -5px var(--color-primary-glow);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
