@@ -43,6 +43,19 @@ export const loginWithGoogle = async () => {
       console.info("Sign-in popup was closed or superseded.");
       return null;
     }
+    if (errorCode === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      console.error(`Firebase Auth unauthorized domain: ${host}. Add it in Firebase Authentication -> Settings -> Authorized domains.`);
+      throw new Error(`Sign-in is not authorized for ${host}. Please add this domain in Firebase Auth Authorized domains.`);
+    }
+    if (errorCode === 'auth/popup-blocked') {
+      console.error("Google Sign-In popup was blocked by the browser.");
+      throw new Error("Sign-in popup was blocked by your browser. Please allow popups for this site and try again.");
+    }
+    if (errorCode === 'auth/operation-not-allowed') {
+      console.error("Google Sign-In provider is not enabled in Firebase Authentication.");
+      throw new Error("Google Sign-In is currently disabled. Please enable it in Firebase Authentication.");
+    }
     console.error("Login Error:", error);
     throw error;
   } finally {

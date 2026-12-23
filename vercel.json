@@ -4,9 +4,24 @@
   "installCommand": "npm install --include=dev",
   "buildCommand": "npm run build:client",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
-      "source": "/((?!assets/).*)",
+      "source": "/__/auth/:path*",
+      "destination": "https://perfect-multiplexer-s6pck.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/((?!assets/|__/auth/).*)",
       "destination": "/index.html"
     }
   ]
